@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTENT → PROOF → SETTLEMENT — how the road settles</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #0a0910;
+    color: #f0eefa;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  body { display: flex; align-items: center; justify-content: center; padding: 26px 14px; }
+  .wrap { width: 100%; max-width: 720px; }
+  .topbar { text-align: center; margin-bottom: 6px; }
+  h1 {
+    font-size: 24px; font-weight: 800; margin: 0; letter-spacing: 0.5px;
+    background: linear-gradient(90deg,#4dd8c4,#a78bfa,#f472b6);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .subtitle { font-size: 13px; color: #a79ecb; margin: 6px 0 22px 0; text-align: center; line-height: 1.5; }
+
+  .card {
+    background: #131024;
+    border: 1px solid #29234a;
+    border-radius: 20px;
+    padding: 26px 20px 22px 20px;
+  }
+
+  .diagram-wrap { width: 100%; overflow-x: auto; margin-bottom: 6px; }
+  svg { display: block; margin: 0 auto; }
+
+  .node-label {
+    font-size: 12.5px; font-weight: 800; fill: #f0eefa; text-anchor: middle;
+    transition: fill 220ms ease;
+  }
+  .node-sub { font-size: 9.5px; fill: #7a72a0; text-anchor: middle; }
+  .node-circle { fill: #1c1836; stroke: #322c5c; stroke-width: 2; transition: stroke 220ms ease, filter 220ms ease; }
+  .node-circle.active { stroke: #4dd8c4; filter: drop-shadow(0 0 10px rgba(77,216,196,0.6)); }
+  .node-circle.active + .node-label { fill: #4dd8c4; }
+
+  .progress { display: flex; gap: 6px; margin: 18px 0 20px 0; }
+  .progress .dot { flex: 1; height: 5px; border-radius: 3px; background: #221d3f; transition: background 220ms ease; }
+  .progress .dot.done { background: linear-gradient(90deg,#4dd8c4,#a78bfa); }
+
+  .step-title { font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px; color: #4dd8c4; margin: 0 0 6px 0; text-transform: uppercase; }
+  .step-heading { font-size: 19px; font-weight: 800; margin: 0 0 10px 0; }
+  .step-text { font-size: 14px; color: #cfc9ea; line-height: 1.65; margin: 0 0 20px 0; min-height: 66px; }
+
+  .controls { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    padding: 11px 18px;
+    background: transparent;
+    border: 1px solid #3a355e;
+    color: #f0eefa;
+    font-family: inherit;
+    font-size: 13px; font-weight: 700;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: #6a5fc4; }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn.accent {
+    background: linear-gradient(90deg,#4dd8c4,#a78bfa);
+    color: #0a0910; border: none;
+    margin-left: auto;
+  }
+  .footer { margin-top: 16px; font-size: 11px; color: #6b6490; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><h1>INTENT → PROOF → SETTLEMENT</h1></div>
+  <p class="subtitle">how a cross-chain bid on zkSNARKs becomes a shielded, verified identity — in five hops</p>
+
+  <div class="card">
+    <div class="diagram-wrap">
+      <svg id="diagram" viewBox="0 0 900 220" width="900" height="220">
+        <g id="paths"></g>
+        <g id="nodes"></g>
+      </svg>
+    </div>
+
+    <div class="progress" id="progress"></div>
+
+    <div class="step-title" id="stepTitle"></div>
+    <div class="step-heading" id="stepHeading"></div>
+    <p class="step-text" id="stepText"></p>
+
+    <div class="controls">
+      <button class="btn" id="prevBtn">back</button>
+      <button class="btn" id="playBtn">auto-play</button>
+      <button class="btn accent" id="nextBtn">next</button>
+    </div>
+  </div>
+  <div class="footer">fan-made explainer &middot; unaffiliated with any protocol team &middot; based on public posts about the mint flow</div>
+</div>
+
+<script>
+(function(){
+  var STEPS = [
+    {
+      title: "YOUR CHAIN",
+      heading: "Step 1 — start wherever you already are",
+      text: "You hold BTC, ETH, SOL, BNB, or a stablecoin. No requirement to already own ZEC or a Zcash wallet set up in advance for the asset side."
+    },
+    {
+      title: "INTENT",
+      heading: "Step 2 — submit one intent",
+      text: "Instead of manually bridging, you state what you want: a bid amount and a maximum price, denominated in $ZEC, plus the Zcash address you want the result delivered to."
+    },
+    {
+      title: "SOLVER NETWORK",
+      heading: "Step 3 — the network finds the route",
+      text: "Aurora Intents, backed by NEAR Intents, takes it from there — matching your intent across chains and generating a deposit address on whichever chain you're paying from."
+    },
+    {
+      title: "ZEC SETTLEMENT",
+      heading: "Step 4 — everything resolves in ZEC",
+      text: "Whatever asset you sent, the final settlement happens in ZEC. Because it's shielded, the settlement itself doesn't expose the path your value took to get there."
+    },
+    {
+      title: "YOUR LUMINARY",
+      heading: "Step 5 — a verified identity arrives",
+      text: "The result lands at the Zcash address you gave in step one: a verified, encrypted identity — the thing the whole road was built to deliver privately."
+    }
+  ];
+
+  var nodesData = [
+    {x: 80,  y: 110, label: "YOUR CHAIN",     sub: "BTC / ETH / SOL / BNB"},
+    {x: 260, y: 110, label: "INTENT",          sub: "amount + max $ZEC"},
+    {x: 460, y: 110, label: "SOLVER NETWORK",  sub: "Aurora × NEAR Intents"},
+    {x: 660, y: 110, label: "ZEC SETTLEMENT",  sub: "shielded"},
+    {x: 840, y: 110, label: "YOUR LUMINARY",   sub: "delivered"}
+  ];
+
+  var svgns = "http://www.w3.org/2000/svg";
+  var pathsG = document.getElementById('paths');
+  var nodesG = document.getElementById('nodes');
+  var colors = ['#4dd8c4', '#a78bfa', '#f472b6', '#facc4d'];
+
+  function el(tag, attrs){
+    var e = document.createElementNS(svgns, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  // connecting paths + flowing particles
+  for (var i = 0; i < nodesData.length - 1; i++){
+    var a = nodesData[i], b = nodesData[i+1];
+    var pathId = 'path' + i;
+    var d = 'M ' + (a.x+34) + ' ' + a.y + ' L ' + (b.x-34) + ' ' + b.y;
+    var path = el('path', {id: pathId, d: d, stroke: '#29234a', 'stroke-width': 2, fill: 'none'});
+    pathsG.appendChild(path);
+
+    for (var p = 0; p < 3; p++){
+      var dot = el('circle', {r: 3.2, fill: colors[i % colors.length]});
+      var anim = el('animateMotion', {dur: '2.6s', repeatCount: 'indefinite', begin: (p * 0.86) + 's'});
+      var mpath = el('mpath');
+      mpath.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#' + pathId);
+      anim.appendChild(mpath);
+      dot.appendChild(anim);
+      pathsG.appendChild(dot);
+    }
+  }
+
+  // nodes
+  nodesData.forEach(function(n, i){
+    var g = el('g', {});
+    var circle = el('circle', {cx: n.x, cy: n.y, r: 34, class: 'node-circle', id: 'node' + i});
+    var label = el('text', {x: n.x, y: n.y - 44, class: 'node-label'});
+    label.textContent = n.label;
+    var sub = el('text', {x: n.x, y: n.y + 52, class: 'node-sub'});
+    sub.textContent = n.sub;
+    var icon = el('text', {x: n.x, y: n.y + 6, 'text-anchor': 'middle', 'font-size': '20', fill: '#f0eefa'});
+    icon.textContent = ['🔗','✍️','🧭','🛡️','👤'][i];
+    g.appendChild(circle);
+    g.appendChild(icon);
+    g.appendChild(label);
+    g.appendChild(sub);
+    nodesG.appendChild(g);
+  });
+
+  var progressEl = document.getElementById('progress');
+  STEPS.forEach(function(){
+    var d = document.createElement('div');
+    d.className = 'dot';
+    progressEl.appendChild(d);
+  });
+
+  var current = 0;
+  var playing = false;
+  var playHandle = null;
+
+  function render(){
+    for (var i = 0; i < nodesData.length; i++){
+      document.getElementById('node' + i).classList.toggle('active', i === current);
+    }
+    var dots = progressEl.children;
+    for (var j = 0; j < dots.length; j++){
+      dots[j].classList.toggle('done', j <= current);
+    }
+    var s = STEPS[current];
+    document.getElementById('stepTitle').textContent = s.title;
+    document.getElementById('stepHeading').textContent = s.heading;
+    document.getElementById('stepText').textContent = s.text;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').textContent = current === STEPS.length - 1 ? 'restart' : 'next';
+  }
+
+  function goNext(){
+    if (current === STEPS.length - 1){ current = 0; } else { current++; }
+    render();
+  }
+  function goPrev(){
+    if (current > 0){ current--; render(); }
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', goNext);
+  document.getElementById('prevBtn').addEventListener('click', goPrev);
+  document.getElementById('playBtn').addEventListener('click', function(){
+    playing = !playing;
+    this.textContent = playing ? 'pause' : 'auto-play';
+    if (playing){
+      playHandle = setInterval(goNext, 3400);
+    } else {
+      clearInterval(playHandle);
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
