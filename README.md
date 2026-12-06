@@ -8,14 +8,14 @@ This is a fan made explainer. It is not affiliated with any protocol team. The t
 
 ## Live site
 
-https://blackcapeth.github.io/the-road-mapped/
+https://blackcapweb.github.io/the-road-mapped/
 
 ## How to use
 
 The site is a single static `index.html` file. Clone the repository and open that file in a browser:
 
 ```
-git clone https://github.com/blackcapeth/the-road-mapped.git
+git clone https://github.com/blackcapweb/the-road-mapped.git
 cd the-road-mapped
 ```
 
