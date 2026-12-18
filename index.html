@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Step by step explainer of how a cross chain zkSNARKs mint bid goes from intent to settlement.">
-<title>INTENT → PROOF → SETTLEMENT — how the road settles</title>
+<title>INTENT → PROOF → SETTLEMENT: how the road settles</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
@@ -75,7 +75,7 @@
 <body>
 <div class="wrap">
   <div class="topbar"><h1>INTENT → PROOF → SETTLEMENT</h1></div>
-  <p class="subtitle">how a cross-chain bid on zkSNARKs becomes a shielded, verified identity — in five hops</p>
+  <p class="subtitle">how a cross-chain bid on zkSNARKs becomes a shielded, verified identity, in five hops</p>
 
   <div class="card">
     <div class="diagram-wrap">
@@ -105,28 +105,28 @@
   var STEPS = [
     {
       title: "YOUR CHAIN",
-      heading: "Step 1 — start wherever you already are",
+      heading: "Step 1: start wherever you already are",
       text: "You hold BTC, ETH, SOL, BNB, or a stablecoin. No requirement to already own ZEC or a Zcash wallet set up in advance for the asset side."
     },
     {
       title: "INTENT",
-      heading: "Step 2 — submit one intent",
+      heading: "Step 2: submit one intent",
       text: "Instead of manually bridging, you state what you want: a bid amount and a maximum price, denominated in $ZEC, plus the Zcash address you want the result delivered to."
     },
     {
       title: "SOLVER NETWORK",
-      heading: "Step 3 — the network finds the route",
-      text: "Aurora Intents, backed by NEAR Intents, takes it from there — matching your intent across chains and generating a deposit address on whichever chain you're paying from."
+      heading: "Step 3: the network finds the route",
+      text: "Aurora Intents, backed by NEAR Intents, takes it from there, matching your intent across chains and generating a deposit address on whichever chain you're paying from."
     },
     {
       title: "ZEC SETTLEMENT",
-      heading: "Step 4 — everything resolves in ZEC",
+      heading: "Step 4: everything resolves in ZEC",
       text: "Whatever asset you sent, the final settlement happens in ZEC. Because it's shielded, the settlement itself doesn't expose the path your value took to get there."
     },
     {
       title: "YOUR LUMINARY",
-      heading: "Step 5 — a verified identity arrives",
-      text: "The result lands at the Zcash address you gave in step one: a verified, encrypted identity — the thing the whole road was built to deliver privately."
+      heading: "Step 5: a verified identity arrives",
+      text: "The result lands at the Zcash address you gave in step one: a verified, encrypted identity: the thing the whole road was built to deliver privately."
     }
   ];
 
